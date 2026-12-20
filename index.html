@@ -705,7 +705,7 @@
         </button>
         <div id="login-cloud-panel" class="cloud-panel hidden">
           <label class="field-label" for="login-api-url">URL Web App Apps Script (/exec)</label>
-          <input id="login-api-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+          <input id="login-api-url" type="url" placeholder="https://script.google.com/macros/s/AKfycbzVrmTdLE0iF_k6W1ii_EEGQv_HFxJgTibVEIsqq-sCMh5YeA9NkIdtiyssGsjRH__hYw/exec" />
           <div class="flex justify-between items-center mt-2">
             <span class="text-xs text-muted">Kosongkan untuk Mode Demo Lokal.</span>
             <button type="button" id="btn-save-login-api" class="btn btn-outline btn-sm">Simpan URL</button>
@@ -1162,7 +1162,7 @@
             </div>
             <form id="form-settings-api" class="flex-col gap-2">
               <label class="field-label" for="set-api-url">URL Web App Google Apps Script</label>
-              <input id="set-api-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+              <input id="set-api-url" type="url" placeholder="https://script.google.com/macros/s/AKfycbzVrmTdLE0iF_k6W1ii_EEGQv_HFxJgTibVEIsqq-sCMh5YeA9NkIdtiyssGsjRH__hYw/exec" />
               <div class="text-xs text-muted">Jika dikosongkan, aplikasi berjalan dalam Mode Demo Lokal (localStorage).</div>
               <div class="flex justify-end gap-2 mt-2">
                 <button type="button" id="btn-clear-api" class="btn btn-outline btn-sm">Putuskan Cloud</button>
@@ -1238,7 +1238,7 @@
     /* =====================================================================
        KONFIGURASI, AKUN DEMO LOKAL & STATE
     ===================================================================== */
-    const STORAGE_https://script.google.com/macros/s/AKfycbz1Nhq-9C1Hk_rigxXG1P9xkchFqBhvxqBPlt0Ri_RqCWLxmbvY0KSTgOG9l_A3EJhudA/exec = 'lpg_mk_https://script.google.com/macros/s/AKfycbz1Nhq-9C1Hk_rigxXG1P9xkchFqBhvxqBPlt0Ri_RqCWLxmbvY0KSTgOG9l_A3EJhudA/exec';
+    const STORAGE_API_URL = 'lpg_mk_api_url';
     const STORAGE_LOGOS = 'lpg_mk_logos';
     const STORAGE_DEMO_DB = 'lpg_mk_demo_db_v1';
 
@@ -1772,7 +1772,7 @@
       btn.disabled = true;
       btn.textContent = 'Memeriksa akun...';
 
-      const apiUrl = localStorage.getItem(STORAGE_https://script.google.com/macros/s/AKfycbz1Nhq-9C1Hk_rigxXG1P9xkchFqBhvxqBPlt0Ri_RqCWLxmbvY0KSTgOG9l_A3EJhudA/exec) || '';
+      const apiUrl = localStorage.getItem(STORAGE_API_URL) || '';
       session.apiUrl = apiUrl;
       session.username = username;
       session.password = password;
@@ -1830,7 +1830,7 @@
     function init() {
       const savedLogos = localStorage.getItem(STORAGE_LOGOS);
       if (savedLogos) { try { logos = JSON.parse(savedLogos); } catch (e) {} }
-      const savedApi = localStorage.getItem(STORAGE_https://script.google.com/macros/s/AKfycbz1Nhq-9C1Hk_rigxXG1P9xkchFqBhvxqBPlt0Ri_RqCWLxmbvY0KSTgOG9l_A3EJhudA/exec) || '';
+      const savedApi = localStorage.getItem(STORAGE_API_URL) || '';
       document.getElementById('login-api-url').value = savedApi;
       document.getElementById('set-api-url').value = savedApi;
       document.getElementById('rekap-month-picker').value = getMonthKey(todayISO());
@@ -1842,7 +1842,7 @@
       });
       document.getElementById('btn-save-login-api').addEventListener('click', () => {
         const val = document.getElementById('login-api-url').value.trim();
-        localStorage.setItem(STORAGE_https://script.google.com/macros/s/AKfycbz1Nhq-9C1Hk_rigxXG1P9xkchFqBhvxqBPlt0Ri_RqCWLxmbvY0KSTgOG9l_A3EJhudA/exec, val);
+        localStorage.setItem(STORAGE_API_URL, val);
         document.getElementById('set-api-url').value = val;
         showToast(val ? 'URL Google Sheets disimpan!' : 'Beralih ke Mode Demo Lokal.', 'success');
       });
@@ -2159,12 +2159,12 @@
       document.getElementById('form-settings-api').addEventListener('submit', e => {
         e.preventDefault();
         const url = document.getElementById('set-api-url').value.trim();
-        localStorage.setItem(STORAGE_https://script.google.com/macros/s/AKfycbz1Nhq-9C1Hk_rigxXG1P9xkchFqBhvxqBPlt0Ri_RqCWLxmbvY0KSTgOG9l_A3EJhudA/exec, url);
+        localStorage.setItem(STORAGE_API_URL, url);
         document.getElementById('login-api-url').value = url;
         showToast('URL Cloud disimpan. Silakan Logout & Login ulang untuk mengaktifkan.', 'success');
       });
       document.getElementById('btn-clear-api').addEventListener('click', () => {
-        localStorage.removeItem(STORAGE_https://script.google.com/macros/s/AKfycbz1Nhq-9C1Hk_rigxXG1P9xkchFqBhvxqBPlt0Ri_RqCWLxmbvY0KSTgOG9l_A3EJhudA/exec);
+        localStorage.removeItem(STORAGE_API_URL);
         document.getElementById('set-api-url').value = '';
         document.getElementById('login-api-url').value = '';
         showToast('Koneksi Cloud diputus. Silakan Login ulang untuk Mode Demo Lokal.', 'info');
