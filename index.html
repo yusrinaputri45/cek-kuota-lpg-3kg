@@ -1,0 +1,2044 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cek Kuota LPG 3kg</title>
+  <!-- SheetJS untuk Export Excel (.xlsx) - akan fallback otomatis ke CSV UTF-8 jika offline -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
+  <style>
+    /* =========================================
+       RESET & VARIABEL TEMA MERAH PUTIH
+    ========================================= */
+    :root {
+      --red-dark: #991b1b;
+      --red-main: #b91c1c;
+      --red-bright: #dc2626;
+      --red-soft: #fef2f2;
+      --red-border: #fecaca;
+      --gold: #f59e0b;
+      --bg-page: #fff5f5;
+      --surface: #ffffff;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --green-bg: #ecfdf5;
+      --green-text: #065f46;
+      --green-border: #a7f3d0;
+      --amber-bg: #fffbeb;
+      --amber-text: #92400e;
+      --amber-border: #fde68a;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 2px 6px rgba(185, 28, 28, 0.06);
+      --shadow-md: 0 8px 20px rgba(153, 27, 27, 0.12);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-size: 14px;
+      line-height: 1.45;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Utilitas Dasar */
+    .hidden { display: none !important; }
+    .flex { display: flex; }
+    .flex-col { display: flex; flex-direction: column; }
+    .flex-wrap { flex-wrap: wrap; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .justify-end { justify-content: flex-end; }
+    .gap-1 { gap: 4px; }
+    .gap-2 { gap: 8px; }
+    .gap-3 { gap: 12px; }
+    .gap-4 { gap: 16px; }
+    .w-full { width: 100%; }
+    .text-xs { font-size: 11px; }
+    .text-sm { font-size: 13px; }
+    .font-bold { font-weight: 700; }
+    .font-semibold { font-weight: 600; }
+    .text-muted { color: var(--text-muted); }
+    .text-red { color: var(--red-main); }
+    .text-green { color: var(--green-text); }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .mt-2 { margin-top: 8px; }
+    .mt-3 { margin-top: 12px; }
+    .mt-4 { margin-top: 16px; }
+    .mb-2 { margin-bottom: 8px; }
+    .mb-3 { margin-bottom: 12px; }
+
+    /* =========================================
+       HEADER & NAVIGASI COMPACT
+    ========================================= */
+    .app-header {
+      background: linear-gradient(135deg, var(--red-main) 0%, var(--red-bright) 100%);
+      color: #ffffff;
+      border-bottom: 3px solid var(--gold);
+      box-shadow: var(--shadow-md);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .header-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 10px 14px 0 14px;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .logo-box {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 4px 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+      border: 1px solid #fee2e2;
+      flex-shrink: 0;
+    }
+
+    .logo-box img, .logo-box svg {
+      height: 34px;
+      width: auto;
+      display: block;
+      object-fit: contain;
+    }
+
+    .logo-divider {
+      width: 1px;
+      height: 24px;
+      background: #fca5a5;
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .kdkmp-pill {
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 2px 9px;
+      border-radius: 999px;
+      max-width: 240px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-address {
+      font-size: 11px;
+      color: #fee2e2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .meta-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #ffffff;
+    }
+
+    .stock-badge-ok {
+      background: var(--green-bg);
+      color: var(--green-text);
+      border-color: var(--green-border);
+    }
+
+    .stock-badge-low {
+      background: #fef2f2;
+      color: #991b1b;
+      border-color: #f87171;
+    }
+
+    .btn-header-edit {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .btn-header-edit:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    /* Tab Navigasi 4 Menu */
+    .tab-nav {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      scrollbar-width: none;
+    }
+    .tab-nav::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      white-space: nowrap;
+      border: none;
+      background: transparent;
+      color: #fee2e2;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      background: rgba(255, 255, 255, 0.15);
+      color: #ffffff;
+    }
+
+    .tab-btn.active {
+      background: #ffffff;
+      color: var(--red-main);
+      font-weight: 800;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+    }
+
+    /* =========================================
+       KONTEN UTAMA & KARTU
+    ========================================= */
+    .app-main {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--red-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--red-soft);
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--red-dark);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .stat-box {
+      background: var(--red-soft);
+      border: 1px solid var(--red-border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .stat-val {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--red-dark);
+      margin-top: 2px;
+    }
+
+    /* =========================================
+       FORM, INPUT & TOMBOL
+    ========================================= */
+    label.field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 4px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    input[type="month"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 9px 11px;
+      font-size: 13px;
+      font-family: inherit;
+      color: var(--text-main);
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: var(--radius-sm);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--red-bright);
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--red-bright);
+      color: #ffffff;
+      box-shadow: 0 2px 5px rgba(185, 28, 28, 0.25);
+    }
+    .btn-primary:hover { background: var(--red-main); }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--red-main);
+      border-color: var(--red-border);
+    }
+    .btn-outline:hover { background: var(--red-soft); }
+
+    .btn-success {
+      background: #059669;
+      color: #ffffff;
+    }
+    .btn-success:hover { background: #047857; }
+
+    .btn-amber {
+      background: var(--amber-bg);
+      color: var(--amber-text);
+      border-color: var(--amber-border);
+    }
+    .btn-amber:hover { background: #fef3c7; }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 11px;
+    }
+
+    .btn-chip {
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      border-radius: 999px;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      color: #475569;
+      cursor: pointer;
+    }
+    .btn-chip.active {
+      background: var(--red-bright);
+      border-color: var(--red-bright);
+      color: #ffffff;
+    }
+
+    /* Autocomplete Dropdown */
+    .search-wrap { position: relative; }
+    .autocomplete-list {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(100% + 4px);
+      background: #ffffff;
+      border: 1px solid var(--red-border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-md);
+      max-height: 220px;
+      overflow-y: auto;
+      z-index: 30;
+    }
+    .ac-item {
+      padding: 9px 12px;
+      border-bottom: 1px solid #f1f5f9;
+      cursor: pointer;
+    }
+    .ac-item:hover { background: var(--red-soft); }
+    .ac-item:last-child { border-bottom: none; }
+
+    /* Status Alert Box */
+    .status-box {
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      border: 1px solid;
+      margin-bottom: 12px;
+    }
+    .status-ok {
+      background: var(--green-bg);
+      border-color: var(--green-border);
+      color: var(--green-text);
+    }
+    .status-err {
+      background: #fef2f2;
+      border-color: #f87171;
+      color: #991b1b;
+    }
+    .status-warn {
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+      color: var(--amber-text);
+    }
+
+    /* Pill Status */
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .pill-green { background: #d1fae5; color: #065f46; }
+    .pill-red { background: #fee2e2; color: #991b1b; }
+    .pill-amber { background: #fef3c7; color: #92400e; }
+    .pill-slate { background: #e2e8f0; color: #334155; }
+
+    /* Tabel Responsif */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid #f1f5f9;
+      border-radius: var(--radius-md);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      min-width: 600px;
+    }
+    th {
+      background: var(--red-soft);
+      color: var(--red-dark);
+      font-weight: 800;
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--red-border);
+      white-space: nowrap;
+    }
+    td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: middle;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #fffafa; }
+
+    /* Radio Kategori */
+    .kat-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .kat-card {
+      border: 2px solid #e2e8f0;
+      border-radius: var(--radius-md);
+      padding: 9px 10px;
+      cursor: pointer;
+      transition: all 0.15s;
+      background: #ffffff;
+    }
+    .kat-card.active {
+      border-color: var(--red-bright);
+      background: var(--red-soft);
+    }
+    .kat-card input { display: none; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 60;
+    }
+    .modal-box {
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      max-width: 480px;
+      width: 100%;
+      overflow: hidden;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--red-border);
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .modal-head {
+      background: linear-gradient(135deg, var(--red-main), var(--red-bright));
+      color: #ffffff;
+      padding: 14px 16px;
+      border-bottom: 2px solid var(--gold);
+    }
+    .modal-body {
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 320px;
+      pointer-events: none;
+    }
+    .toast {
+      background: #1e293b;
+      color: #ffffff;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+      border-left: 4px solid var(--gold);
+    }
+    .toast.success { border-left-color: #10b981; }
+    .toast.error { border-left-color: #ef4444; }
+
+    /* Logo Preview di Pengaturan */
+    .logo-setting-card {
+      border: 1px solid var(--red-border);
+      background: var(--red-soft);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo-preview-box {
+      width: 64px;
+      height: 64px;
+      background: #ffffff;
+      border: 1px solid var(--red-border);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+      flex-shrink: 0;
+    }
+    .logo-preview-box img, .logo-preview-box svg {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    /* Footer */
+    .app-footer {
+      text-align: center;
+      font-size: 11px;
+      color: var(--text-muted);
+      padding: 16px 14px 28px;
+    }
+
+    /* Responsif Mobile */
+    @media (max-width: 768px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .grid-3 { grid-template-columns: 1fr; }
+      .header-top { flex-direction: column; align-items: flex-start; }
+      .header-meta { width: 100%; justify-content: flex-start; }
+      .logo-box img, .logo-box svg { height: 28px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-wrap"></div>
+
+  <!-- MODAL AWAL / EDIT IDENTITAS KDKMP -->
+  <div id="modal-profile" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div class="flex items-center gap-2 mb-2">
+          <div class="logo-box">
+            <span id="modal-logo-kopdes-slot"></span>
+            <div class="logo-divider"></div>
+            <span id="modal-logo-agrinas-slot"></span>
+          </div>
+        </div>
+        <h2 id="modal-profile-title" style="font-size:16px;font-weight:800;">Identitas KDKMP / Pangkalan</h2>
+        <p style="font-size:12px;color:#fee2e2;margin-top:2px;">Masukkan nama &amp; alamat pangkalan LPG 3kg Anda. Dapat diubah kapan saja.</p>
+      </div>
+      <form id="form-profile" class="modal-body flex-col gap-3">
+        <div>
+          <label class="field-label" for="prof-nama">Nama KDKMP / Pangkalan *</label>
+          <input id="prof-nama" type="text" required placeholder="Contoh: KDKMP Desa Maju Jaya" />
+        </div>
+        <div>
+          <label class="field-label" for="prof-alamat">Alamat KDKMP / Pangkalan <span class="text-muted">(Opsional)</span></label>
+          <textarea id="prof-alamat" rows="2" placeholder="Contoh: Jl. Raya Desa No. 12, RT 02 / RW 01"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 mt-2">
+          <button type="button" id="btn-prof-cancel" class="btn btn-outline hidden">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan &amp; Mulai</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL TAMBAH / EDIT WARGA -->
+  <div id="modal-warga" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 id="modal-warga-title" style="font-size:15px;font-weight:800;">Tambah Data Warga</h2>
+      </div>
+      <form id="form-warga" class="modal-body flex-col gap-3">
+        <input type="hidden" id="warga-edit-index" value="-1" />
+        <div class="grid-2" style="gap:10px;">
+          <div>
+            <label class="field-label" for="w-kk">No. KK (16 digit) *</label>
+            <input id="w-kk" type="text" maxlength="16" required placeholder="3319..." />
+          </div>
+          <div>
+            <label class="field-label" for="w-nik">NIK (16 digit) *</label>
+            <input id="w-nik" type="text" maxlength="16" required placeholder="3319..." />
+          </div>
+        </div>
+        <div>
+          <label class="field-label" for="w-nama">Nama Lengkap Warga *</label>
+          <input id="w-nama" type="text" required placeholder="Nama sesuai KTP" />
+        </div>
+        <div>
+          <label class="field-label" for="w-alamat">Alamat / RT-RW</label>
+          <input id="w-alamat" type="text" placeholder="Contoh: Dusun Krajan RT 01/RW 02" />
+        </div>
+        <div class="grid-2" style="gap:10px;">
+          <div>
+            <label class="field-label" for="w-kategori">Kategori Default</label>
+            <select id="w-kategori">
+              <option value="RT">Rumah Tangga (RT)</option>
+              <option value="UM">Usaha Mikro (UM)</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="w-nib">NIB (Wajib utk Usaha Mikro)</label>
+            <input id="w-nib" type="text" placeholder="Nomor Induk Berusaha" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 mt-2">
+          <button type="button" id="btn-warga-cancel" class="btn btn-outline">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan Warga</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL INPUT TRANSAKSI TERLEWAT / LAMA (BACKDATE) -->
+  <div id="modal-backdate" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 style="font-size:15px;font-weight:800;">Input Transaksi Terlewat / Lama</h2>
+        <p style="font-size:11px;color:#fee2e2;">Catat pembelian yang dilakukan sebelum aplikasi ini dibuat atau terlewat diinput.</p>
+      </div>
+      <form id="form-backdate" class="modal-body flex-col gap-3">
+        <div class="grid-2" style="gap:10px;">
+          <div>
+            <label class="field-label" for="bd-tanggal">Tanggal Pembelian *</label>
+            <input id="bd-tanggal" type="date" required />
+          </div>
+          <div>
+            <label class="field-label" for="bd-jumlah">Jumlah Tabung *</label>
+            <input id="bd-jumlah" type="number" min="1" max="8" value="1" required />
+          </div>
+        </div>
+        <div>
+          <label class="field-label" for="bd-warga">Pilih Warga (NIK / Nama) *</label>
+          <select id="bd-warga" required></select>
+        </div>
+        <div class="grid-2" style="gap:10px;">
+          <div>
+            <label class="field-label" for="bd-kategori">Kategori Pembeli</label>
+            <select id="bd-kategori">
+              <option value="RT">Rumah Tangga</option>
+              <option value="UM">Usaha Mikro</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="bd-nib">NIB (jika Usaha Mikro)</label>
+            <input id="bd-nib" type="text" placeholder="Nomor Induk Berusaha" />
+          </div>
+        </div>
+        <div>
+          <label class="field-label" for="bd-catatan">Catatan <span class="text-muted">(Opsional)</span></label>
+          <input id="bd-catatan" type="text" placeholder="Contoh: Rekap nota buku lama" />
+        </div>
+        <label class="flex items-center gap-2 text-xs font-semibold" style="background:var(--amber-bg);border:1px solid var(--amber-border);padding:8px 10px;border-radius:8px;cursor:pointer;">
+          <input type="checkbox" id="bd-potong-stok" style="width:auto;" />
+          <span>Kurangi stok LPG saat ini (centang jika stok awal belum dikurangi transaksi ini)</span>
+        </label>
+        <div class="flex justify-end gap-2 mt-2">
+          <button type="button" id="btn-bd-cancel" class="btn btn-outline">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan Transaksi Lama</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- HEADER UTAMA -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand-group">
+          <div class="logo-box">
+            <span id="header-logo-kopdes-slot"></span>
+            <div class="logo-divider"></div>
+            <span id="header-logo-agrinas-slot"></span>
+          </div>
+          <div class="brand-text">
+            <div class="brand-title-row">
+              <span class="brand-title">Cek Kuota LPG 3kg</span>
+              <span id="header-kdkmp-name" class="kdkmp-pill">Belum Diatur</span>
+            </div>
+            <div id="header-kdkmp-alamat" class="brand-address">Alamat belum diisi</div>
+          </div>
+        </div>
+
+        <div class="header-meta">
+          <span id="header-stock-badge" class="meta-badge stock-badge-ok">Stok LPG: 0 tabung</span>
+          <span id="header-week-badge" class="meta-badge">Minggu: -</span>
+          <button type="button" id="btn-edit-profile" class="btn-header-edit">Ubah Nama</button>
+        </div>
+      </div>
+
+      <!-- 4 Menu Utama Compact -->
+      <nav class="tab-nav">
+        <button type="button" class="tab-btn active" data-tab="tab-cek">1. Cek &amp; Transaksi</button>
+        <button type="button" class="tab-btn" data-tab="tab-warga">2. Data KK &amp; Warga</button>
+        <button type="button" class="tab-btn" data-tab="tab-riwayat">3. Riwayat &amp; Export</button>
+        <button type="button" class="tab-btn" data-tab="tab-pengaturan">4. Stok &amp; Pengaturan</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- KONTEN UTAMA -->
+  <main class="app-main">
+
+    <!-- =====================================
+         TAB 1: CEK & TRANSAKSI
+    ====================================== -->
+    <section id="tab-cek" class="tab-panel">
+      <div class="grid-3 mb-3">
+        <div class="stat-box">
+          <div class="stat-label">Stok Tabung LPG 3kg Tersedia</div>
+          <div class="stat-val" id="stat-stock">0 tabung</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Transaksi Bulan Ini</div>
+          <div class="stat-val" id="stat-tx-month">0 tabung</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Total Warga Terdaftar</div>
+          <div class="stat-val" id="stat-total-warga">0 warga</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- Kolom Kiri: Form Cek NIK / Nama -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Cek NIK / Nama Warga</h2>
+            <button type="button" id="btn-open-bd-1" class="btn btn-amber btn-sm">+ Input Transaksi Terlewat</button>
+          </div>
+
+          <div class="search-wrap mb-3">
+            <label class="field-label" for="search-input">Cari NIK atau Nama Warga</label>
+            <input id="search-input" type="text" autocomplete="off" placeholder="Ketik nama warga atau 16 digit NIK..." />
+            <div id="autocomplete-list" class="autocomplete-list hidden"></div>
+          </div>
+
+          <div class="mb-3">
+            <label class="field-label">Kategori Pembeli</label>
+            <div class="kat-group">
+              <label class="kat-card active" id="kat-card-rt">
+                <input type="radio" name="cek-kategori" value="RT" checked />
+                <div class="font-bold text-sm text-red">Rumah Tangga</div>
+                <div class="text-xs text-muted">1 tab/minggu KK &bull; 4/bln NIK</div>
+              </label>
+              <label class="kat-card" id="kat-card-um">
+                <input type="radio" name="cek-kategori" value="UM" />
+                <div class="font-bold text-sm text-red">Usaha Mikro</div>
+                <div class="text-xs text-muted">2 tab/minggu KK &bull; 8/bln &bull; Wajib NIB</div>
+              </label>
+            </div>
+          </div>
+
+          <div id="nib-quick-wrap" class="mb-3 hidden">
+            <label class="field-label" for="cek-nib-input">NIB (Nomor Induk Berusaha) *Wajib Usaha Mikro</label>
+            <input id="cek-nib-input" type="text" placeholder="Masukkan NIB untuk meloloskan transaksi Usaha Mikro" />
+          </div>
+
+          <div class="flex flex-wrap gap-2 mt-2">
+            <button type="button" id="btn-cek-now" class="btn btn-primary">Periksa Kuota</button>
+            <button type="button" id="btn-reset-cek" class="btn btn-outline">Reset</button>
+          </div>
+
+          <div class="mt-4" style="padding-top:10px;border-top:1px dashed var(--red-border);">
+            <div class="text-xs font-bold text-muted mb-2">Uji Cepat NIK Contoh:</div>
+            <div class="flex flex-wrap gap-1" id="quick-test-buttons"></div>
+          </div>
+        </div>
+
+        <!-- Kolom Kanan: Hasil Cek & Daftar Anggota 1 KK -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Hasil Pengecekan &amp; Anggota 1 KK</h2>
+          </div>
+
+          <div id="cek-result-empty" class="text-sm text-muted" style="padding:20px 0;text-align:center;">
+            Cari nama/NIK warga di sebelah kiri atau klik salah satu tombol <strong>Uji Cepat</strong> untuk melihat status kuota dan daftar anggota satu KK.
+          </div>
+
+          <div id="cek-result-content" class="hidden">
+            <div id="cek-status-box" class="status-box status-ok">
+              <div class="font-bold text-sm" id="cek-status-title">LOLOS PENGECEKAN</div>
+              <div class="text-xs mt-2" id="cek-status-desc">-</div>
+            </div>
+
+            <div class="mb-3" style="font-size:12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px;">
+              <div><strong>Nama:</strong> <span id="res-nama">-</span></div>
+              <div><strong>NIK:</strong> <span id="res-nik" class="mono">-</span> &nbsp;|&nbsp; <strong>No. KK:</strong> <span id="res-kk" class="mono">-</span></div>
+              <div><strong>Alamat:</strong> <span id="res-alamat">-</span></div>
+              <div class="mt-2"><strong>Minggu Ini (KK):</strong> <span id="res-week-used">-</span> &nbsp;|&nbsp; <strong>Bulan Ini (NIK):</strong> <span id="res-month-used">-</span></div>
+            </div>
+
+            <div id="cek-action-wrap" class="flex flex-wrap gap-2 mb-3 hidden">
+              <button type="button" id="btn-catat-tx" class="btn btn-success">Salin NIK &amp; Catat Transaksi (1 Tabung)</button>
+              <a id="link-mypertamina" href="https://subsiditepatlpg.mypertamina.id/merchant/app" target="_blank" rel="noopener" class="btn btn-outline">Buka MyPertamina &#8599;</a>
+            </div>
+
+            <div class="text-xs font-bold text-red mb-2">Daftar Anggota dalam 1 KK yang Sama:</div>
+            <div class="table-wrap">
+              <table style="min-width:420px;">
+                <thead>
+                  <tr>
+                    <th>Nama / NIK</th>
+                    <th>Minggu Ini</th>
+                    <th>Bulan Ini</th>
+                  </tr>
+                </thead>
+                <tbody id="res-kk-members"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================
+         TAB 2: DATA KK & WARGA
+    ====================================== -->
+    <section id="tab-warga" class="tab-panel hidden">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Data KK &amp; Anggota Warga</h2>
+          <button type="button" id="btn-add-warga" class="btn btn-primary btn-sm">+ Tambah Warga</button>
+        </div>
+
+        <div class="mb-3">
+          <input id="filter-warga-input" type="text" placeholder="Cari berdasarkan Nama, NIK, No. KK, atau Alamat..." />
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>No. KK</th>
+                <th>NIK</th>
+                <th>Nama Warga</th>
+                <th>Alamat / RT-RW</th>
+                <th>Kategori / NIB</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="table-warga-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================
+         TAB 3: RIWAYAT & EXPORT
+    ====================================== -->
+    <section id="tab-riwayat" class="tab-panel hidden">
+      <!-- Panel Rekap Bulanan -->
+      <div class="card" style="background:linear-gradient(to right, #fef2f2, #ffffff);">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="font-bold text-red text-sm">Download Rekap Bulanan</div>
+            <div class="text-xs text-muted">Excel (.xlsx) otomatis berisi 3 sheet: <strong>Ringkasan_Bulanan</strong>, <strong>Transaksi_Bulan_Ini</strong>, dan <strong>Mutasi_Stok</strong>.</div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="rekap-month-picker" type="month" style="width:auto;" />
+            <button type="button" id="btn-rekap-xlsx" class="btn btn-primary btn-sm">Download Rekap (.xlsx)</button>
+            <button type="button" id="btn-rekap-csv" class="btn btn-outline btn-sm">Rekap CSV</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabel Riwayat Transaksi & Filter Tanggal -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Riwayat Transaksi Pembelian</h2>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="btn-open-bd-2" class="btn btn-amber btn-sm">+ Input Transaksi Terlewat</button>
+            <button type="button" id="btn-export-xlsx" class="btn btn-primary btn-sm">Export Excel (.xlsx)</button>
+            <button type="button" id="btn-export-csv" class="btn btn-outline btn-sm">Export CSV</button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 mb-3">
+          <span class="text-xs font-bold text-muted">Filter Cepat:</span>
+          <button type="button" class="btn-chip quick-date-btn" data-mode="all">Semua</button>
+          <button type="button" class="btn-chip quick-date-btn" data-mode="today">Hari Ini</button>
+          <button type="button" class="btn-chip quick-date-btn" data-mode="week">Minggu Ini (Sen–Min)</button>
+          <button type="button" class="btn-chip quick-date-btn active" data-mode="month">Bulan Ini</button>
+        </div>
+
+        <div class="grid-3 mb-3">
+          <div>
+            <label class="field-label" for="f-date-single">Tanggal Spesifik</label>
+            <input id="f-date-single" type="date" />
+          </div>
+          <div>
+            <label class="field-label" for="f-date-from">Dari Tanggal</label>
+            <input id="f-date-from" type="date" />
+          </div>
+          <div>
+            <label class="field-label" for="f-date-to">Sampai Tanggal</label>
+            <input id="f-date-to" type="date" />
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="f-kategori" style="width:auto;">
+              <option value="ALL">Semua Kategori</option>
+              <option value="RT">Rumah Tangga</option>
+              <option value="UM">Usaha Mikro</option>
+            </select>
+            <button type="button" id="btn-reset-filter" class="btn btn-outline btn-sm">Reset Filter</button>
+          </div>
+          <div class="text-xs font-bold text-red" id="riwayat-summary">0 transaksi (0 tabung)</div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tanggal</th>
+                <th>No. KK</th>
+                <th>NIK</th>
+                <th>Nama Warga</th>
+                <th>Kategori / NIB</th>
+                <th>Qty</th>
+                <th>Sumber</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="table-riwayat-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================
+         TAB 4: STOK & PENGATURAN
+    ====================================== -->
+    <section id="tab-pengaturan" class="tab-panel hidden">
+      <!-- Manajemen Stok LPG -->
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Kelola Stok Tabung LPG 3kg</h2>
+          </div>
+          <div class="stat-box mb-3">
+            <div class="stat-label">Stok Tersedia Saat Ini</div>
+            <div class="stat-val" id="pengaturan-stock-val">0 tabung</div>
+          </div>
+
+          <form id="form-stock-add" class="flex-col gap-2 mb-3">
+            <label class="field-label" for="stock-add-qty">Tambah Stok Masuk (dari Agen / SPPBE)</label>
+            <div class="flex gap-2">
+              <input id="stock-add-qty" type="number" min="1" required placeholder="Jumlah tabung masuk" />
+              <button type="submit" class="btn btn-success" style="white-space:nowrap;">+ Tambah</button>
+            </div>
+            <input id="stock-add-note" type="text" placeholder="Catatan (opsional, misal: DO Agen Senin)" />
+          </form>
+
+          <form id="form-stock-set" class="flex-col gap-2" style="padding-top:10px;border-top:1px dashed var(--red-border);">
+            <label class="field-label" for="stock-set-qty">Koreksi / Setel Stok Awal Manual</label>
+            <div class="flex gap-2">
+              <input id="stock-set-qty" type="number" min="0" required placeholder="Jumlah stok fisik sebenarnya" />
+              <button type="submit" class="btn btn-outline" style="white-space:nowrap;">Setel Stok</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Riwayat Mutasi Stok</h2>
+          </div>
+          <div class="table-wrap" style="max-height:260px;overflow-y:auto;">
+            <table style="min-width:400px;">
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>Jenis</th>
+                  <th>Jumlah</th>
+                  <th>Sisa</th>
+                  <th>Keterangan</th>
+                </tr>
+              </thead>
+              <tbody id="table-mutasi-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ganti Logo Kopdes & Agrinas -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Logo Instansi (Kopdes Merah Putih &amp; Agrinas)</h2>
+            <div class="text-xs text-muted">Secara bawaan memakai Inline SVG agar tidak pernah broken image. Anda bisa mengunggah file logo asli dari perangkat.</div>
+          </div>
+          <button type="button" id="btn-reset-logos" class="btn btn-outline btn-sm">Reset Logo SVG Bawaan</button>
+        </div>
+
+        <div class="grid-2">
+          <div class="logo-setting-card">
+            <div class="logo-preview-box" id="prev-kopdes-slot"></div>
+            <div>
+              <div class="font-bold text-sm">Logo Kopdes Merah Putih</div>
+              <div class="text-xs text-muted mb-2">Format PNG/JPG/WEBP</div>
+              <label class="btn btn-primary btn-sm" style="cursor:pointer;">
+                Upload Logo Kopdes
+                <input id="upload-logo-kopdes" type="file" accept="image/*" class="hidden" />
+              </label>
+            </div>
+          </div>
+
+          <div class="logo-setting-card">
+            <div class="logo-preview-box" id="prev-agrinas-slot"></div>
+            <div>
+              <div class="font-bold text-sm">Logo Agrinas</div>
+              <div class="text-xs text-muted mb-2">Format PNG/JPG/WEBP</div>
+              <label class="btn btn-primary btn-sm" style="cursor:pointer;">
+                Upload Logo Agrinas
+                <input id="upload-logo-agrinas" type="file" accept="image/*" class="hidden" />
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    Data tersimpan aman secara lokal di browser perangkat Anda (<strong>localStorage</strong>). Gunakan fitur <strong>Export Excel</strong> secara berkala sebagai arsip.
+  </footer>
+
+  <script>
+    /* =====================================================================
+       LOGO INLINE SVG BAWAAN (Bebas Broken Image)
+    ===================================================================== */
+    const SVG_KOPDES = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 44" aria-label="Kopdes Merah Putih">
+      <rect width="120" height="44" rx="6" fill="#fff"/>
+      <path d="M12 22 L28 10 L44 22 V36 H12 Z" fill="#b91c1c"/>
+      <rect x="23" y="25" width="10" height="11" fill="#fff" rx="1"/>
+      <rect x="27" y="4" width="2" height="8" fill="#475569"/>
+      <path d="M29 4 H41 V8 H29 Z" fill="#dc2626"/>
+      <path d="M29 8 H41 V11 H29 Z" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="0.4"/>
+      <text x="50" y="20" font-family="system-ui,sans-serif" font-size="13" font-weight="900" fill="#b91c1c">KOPDES</text>
+      <text x="50" y="32" font-family="system-ui,sans-serif" font-size="8.5" font-weight="800" fill="#1e293b">MERAH PUTIH</text>
+    </svg>`;
+
+    const SVG_AGRINAS = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 104 44" aria-label="Agrinas">
+      <rect width="104" height="44" rx="6" fill="#fff"/>
+      <path d="M24 36 C10 36 8 18 22 9 C18 20 22 28 32 30 Z" fill="#f59e0b"/>
+      <path d="M22 31 C20 20 26 12 36 10 C35 22 30 29 22 31 Z" fill="#65a30d"/>
+      <path d="M25 35 C27 25 34 19 42 19 C39 29 33 34 25 35 Z" fill="#15803d"/>
+      <text x="45" y="27" font-family="system-ui,sans-serif" font-size="13" font-weight="900" fill="#15803d">Agrinas</text>
+    </svg>`;
+
+    /* =====================================================================
+       KUNCI LOCALSTORAGE & STATE
+    ===================================================================== */
+    const KEYS = {
+      profile: 'lpg_mp_profile_v2',
+      warga: 'lpg_mp_warga_v2',
+      tx: 'lpg_mp_tx_v2',
+      stock: 'lpg_mp_stock_v2',
+      mutasi: 'lpg_mp_mutasi_v2',
+      logos: 'lpg_mp_logos_v2'
+    };
+
+    const QUOTA = {
+      RT: { name: 'Rumah Tangga', weekKK: 1, monthNIK: 4 },
+      UM: { name: 'Usaha Mikro', weekKK: 2, monthNIK: 8 }
+    };
+
+    let state = {
+      profile: { nama: '', alamat: '' },
+      warga: [],
+      tx: [],
+      stock: 50,
+      mutasi: [],
+      logos: { kopdes: '', agrinas: '' },
+      selectedNik: '',
+      quickDate: 'month'
+    };
+
+    /* =====================================================================
+       UTILITAS TANGGAL (SENIN - MINGGU)
+    ===================================================================== */
+    function toISO(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function todayISO() {
+      return toISO(new Date());
+    }
+
+    function getWeekRange(dateStr) {
+      const d = new Date(dateStr + 'T12:00:00');
+      const day = d.getDay(); // 0=Minggu, 1=Senin
+      const diffToMon = day === 0 ? -6 : 1 - day;
+      const mon = new Date(d);
+      mon.setDate(d.getDate() + diffToMon);
+      const sun = new Date(mon);
+      sun.setDate(mon.getDate() + 6);
+      return { start: toISO(mon), end: toISO(sun) };
+    }
+
+    function fmtDateShort(iso) {
+      if (!iso) return '-';
+      const [y, m, d] = iso.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    function getMonthKey(iso) {
+      return iso ? iso.slice(0, 7) : '';
+    }
+
+    function safeSlug(text) {
+      return (text || 'kdkmp').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+    }
+
+    /* =====================================================================
+       TOAST
+    ===================================================================== */
+    function showToast(msg, type = 'info') {
+      const wrap = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = `toast ${type}`;
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => { el.remove(); }, 3200);
+    }
+
+    /* =====================================================================
+       PENYIMPANAN & DATA CONTOH SIMULASI
+    ===================================================================== */
+    function saveState() {
+      localStorage.setItem(KEYS.profile, JSON.stringify(state.profile));
+      localStorage.setItem(KEYS.warga, JSON.stringify(state.warga));
+      localStorage.setItem(KEYS.tx, JSON.stringify(state.tx));
+      localStorage.setItem(KEYS.stock, JSON.stringify(state.stock));
+      localStorage.setItem(KEYS.mutasi, JSON.stringify(state.mutasi));
+      localStorage.setItem(KEYS.logos, JSON.stringify(state.logos));
+    }
+
+    function seedDemoData() {
+      const today = todayISO();
+      state.warga = [
+        { kk: '3319010101010001', nik: '3319011201800001', nama: 'Budi Santoso', alamat: 'RT 01 / RW 01', kategori: 'RT', nib: '' },
+        { kk: '3319010101010001', nik: '3319015503820002', nama: 'Siti Aminah', alamat: 'RT 01 / RW 01', kategori: 'RT', nib: '' },
+        { kk: '3319010202020002', nik: '3319012005750003', nama: 'Agus Wijaya', alamat: 'RT 02 / RW 01', kategori: 'UM', nib: '9120001122334' },
+        { kk: '3319010303030003', nik: '3319016408900004', nama: 'Dewi Lestari', alamat: 'RT 03 / RW 02', kategori: 'RT', nib: '' }
+      ];
+      state.stock = 50;
+      state.tx = [
+        { id: 't1', tanggal: today, kk: '3319010101010001', nik: '3319011201800001', nama: 'Budi Santoso', kategori: 'RT', nib: '', qty: 1, sumber: 'Normal', catatan: '' }
+      ];
+      state.mutasi = [
+        { tanggal: today, jenis: 'Masuk', qty: 50, sisa: 50, ket: 'Stok awal simulasi' }
+      ];
+      saveState();
+    }
+
+    function loadState() {
+      try {
+        const p = localStorage.getItem(KEYS.profile);
+        if (p) state.profile = JSON.parse(p);
+        const w = localStorage.getItem(KEYS.warga);
+        if (w) state.warga = JSON.parse(w);
+        const t = localStorage.getItem(KEYS.tx);
+        if (t) state.tx = JSON.parse(t);
+        const s = localStorage.getItem(KEYS.stock);
+        if (s !== null) state.stock = Number(JSON.parse(s)) || 0;
+        const m = localStorage.getItem(KEYS.mutasi);
+        if (m) state.mutasi = JSON.parse(m);
+        const l = localStorage.getItem(KEYS.logos);
+        if (l) state.logos = JSON.parse(l);
+      } catch (e) {
+        console.error(e);
+      }
+
+      if (!state.warga.length) {
+        seedDemoData();
+      }
+    }
+
+    /* =====================================================================
+       RENDER LOGO & PROFIL
+    ===================================================================== */
+    function renderLogos() {
+      const kHTML = state.logos.kopdes
+        ? `<img src="${state.logos.kopdes}" alt="Logo Kopdes Merah Putih" />`
+        : SVG_KOPDES;
+      const aHTML = state.logos.agrinas
+        ? `<img src="${state.logos.agrinas}" alt="Logo Agrinas" />`
+        : SVG_AGRINAS;
+
+      ['header-logo-kopdes-slot', 'modal-logo-kopdes-slot', 'prev-kopdes-slot'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = kHTML;
+      });
+      ['header-logo-agrinas-slot', 'modal-logo-agrinas-slot', 'prev-agrinas-slot'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = aHTML;
+      });
+    }
+
+    function renderProfile() {
+      document.getElementById('header-kdkmp-name').textContent = state.profile.nama || 'Belum Diatur';
+      document.getElementById('header-kdkmp-alamat').textContent = state.profile.alamat || 'Alamat belum diisi';
+      const wr = getWeekRange(todayISO());
+      document.getElementById('header-week-badge').textContent = `Minggu: ${fmtDateShort(wr.start)} - ${fmtDateShort(wr.end)}`;
+    }
+
+    function renderStockAndStats() {
+      const badge = document.getElementById('header-stock-badge');
+      badge.textContent = `Stok LPG: ${state.stock} tabung`;
+      badge.className = state.stock <= 5 ? 'meta-badge stock-badge-low' : 'meta-badge stock-badge-ok';
+
+      document.getElementById('stat-stock').textContent = `${state.stock} tabung`;
+      document.getElementById('pengaturan-stock-val').textContent = `${state.stock} tabung`;
+
+      const curMonth = getMonthKey(todayISO());
+      const monthQty = state.tx
+        .filter(t => getMonthKey(t.tanggal) === curMonth)
+        .reduce((acc, t) => acc + Number(t.qty || 1), 0);
+      document.getElementById('stat-tx-month').textContent = `${monthQty} tabung`;
+      document.getElementById('stat-total-warga').textContent = `${state.warga.length} warga`;
+    }
+
+    /* =====================================================================
+       LOGIKA CEK KUOTA (TAB 1)
+    ===================================================================== */
+    function getSelectedKategori() {
+      const r = document.querySelector('input[name="cek-kategori"]:checked');
+      return r ? r.value : 'RT';
+    }
+
+    function updateKategoriUI() {
+      const kat = getSelectedKategori();
+      document.getElementById('kat-card-rt').classList.toggle('active', kat === 'RT');
+      document.getElementById('kat-card-um').classList.toggle('active', kat === 'UM');
+      document.getElementById('nib-quick-wrap').classList.toggle('hidden', kat !== 'UM');
+    }
+
+    function hitungPemakaian(kk, nik, refDateISO) {
+      const wr = getWeekRange(refDateISO);
+      const mk = getMonthKey(refDateISO);
+      let weekKK = 0;
+      let monthNIK = 0;
+
+      state.tx.forEach(t => {
+        if (t.kk === kk && t.tanggal >= wr.start && t.tanggal <= wr.end) {
+          weekKK += Number(t.qty || 1);
+        }
+        if (t.nik === nik && getMonthKey(t.tanggal) === mk) {
+          monthNIK += Number(t.qty || 1);
+        }
+      });
+      return { weekKK, monthNIK };
+    }
+
+    function renderQuickTestButtons() {
+      const wrap = document.getElementById('quick-test-buttons');
+      wrap.innerHTML = '';
+      state.warga.slice(0, 4).forEach(w => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'btn btn-outline btn-sm';
+        b.textContent = `${w.nama} (${w.kategori})`;
+        b.onclick = () => {
+          document.getElementById('search-input').value = `${w.nama} - ${w.nik}`;
+          state.selectedNik = w.nik;
+          const radio = document.querySelector(`input[name="cek-kategori"][value="${w.kategori}"]`);
+          if (radio) radio.checked = true;
+          document.getElementById('cek-nib-input').value = w.nib || '';
+          updateKategoriUI();
+          jalankanPengecekan();
+        };
+        wrap.appendChild(b);
+      });
+    }
+
+    function jalankanPengecekan() {
+      const raw = document.getElementById('search-input').value.trim();
+      let warga = state.warga.find(w => w.nik === state.selectedNik);
+      if (!warga && raw) {
+        const q = raw.toLowerCase();
+        warga = state.warga.find(w => w.nik === raw || w.nama.toLowerCase().includes(q));
+      }
+
+      const emptyEl = document.getElementById('cek-result-empty');
+      const contentEl = document.getElementById('cek-result-content');
+      if (!warga) {
+        emptyEl.classList.remove('hidden');
+        contentEl.classList.add('hidden');
+        showToast('Warga tidak ditemukan. Silakan tambah di menu Data KK & Warga.', 'error');
+        return;
+      }
+
+      state.selectedNik = warga.nik;
+      const kat = getSelectedKategori();
+      const rule = QUOTA[kat];
+      const nibVal = (document.getElementById('cek-nib-input').value || warga.nib || '').trim();
+      if (kat === 'UM' && !document.getElementById('cek-nib-input').value && warga.nib) {
+        document.getElementById('cek-nib-input').value = warga.nib;
+      }
+
+      const today = todayISO();
+      const used = hitungPemakaian(warga.kk, warga.nik, today);
+
+      let status = 'ok';
+      let title = 'LOLOS PENGECEKAN';
+      let desc = `Berhak membeli LPG 3kg (${rule.name}). Sisa kuota bulan ini: ${Math.max(0, rule.monthNIK - used.monthNIK)} tabung.`;
+
+      if (state.stock < 1) {
+        status = 'err';
+        title = 'DITOLAK — STOK HABIS';
+        desc = 'Stok tabung LPG 3kg saat ini 0. Tambahkan stok di menu Stok & Pengaturan.';
+      } else if (kat === 'UM' && !nibVal) {
+        status = 'warn';
+        title = 'NIB WAJIB DIISI';
+        desc = 'Kategori Usaha Mikro wajib memasukkan NIB (Nomor Induk Berusaha) agar lolos pengecekan.';
+      } else if (used.weekKK >= rule.weekKK) {
+        status = 'err';
+        title = 'DITOLAK — KUOTA MINGGUAN KK HABIS';
+        desc = `Satu KK ini sudah membeli ${used.weekKK} tabung pada minggu ini (batas ${rule.weekKK} tabung/minggu Senin–Minggu).`;
+      } else if (used.monthNIK >= rule.monthNIK) {
+        status = 'err';
+        title = 'DITOLAK — KUOTA BULANAN HABIS';
+        desc = `NIK ini sudah mencapai batas ${rule.monthNIK} tabung pada bulan ini.`;
+      }
+
+      emptyEl.classList.add('hidden');
+      contentEl.classList.remove('hidden');
+
+      const box = document.getElementById('cek-status-box');
+      box.className = `status-box status-${status}`;
+      document.getElementById('cek-status-title').textContent = title;
+      document.getElementById('cek-status-desc').textContent = desc;
+
+      document.getElementById('res-nama').textContent = warga.nama;
+      document.getElementById('res-nik').textContent = warga.nik;
+      document.getElementById('res-kk').textContent = warga.kk;
+      document.getElementById('res-alamat').textContent = warga.alamat || '-';
+      document.getElementById('res-week-used').textContent = `${used.weekKK} / ${rule.weekKK}`;
+      document.getElementById('res-month-used').textContent = `${used.monthNIK} / ${rule.monthNIK}`;
+
+      document.getElementById('cek-action-wrap').classList.toggle('hidden', status !== 'ok');
+
+      // Render Daftar Anggota 1 KK
+      const anggota = state.warga.filter(w => w.kk === warga.kk);
+      const tbody = document.getElementById('res-kk-members');
+      tbody.innerHTML = anggota.map(a => {
+        const u = hitungPemakaian(a.kk, a.nik, today);
+        const isCurrent = a.nik === warga.nik;
+        return `<tr>
+          <td>
+            <div class="font-bold">${a.nama} ${isCurrent ? '<span class="pill pill-amber">Dipilih</span>' : ''}</div>
+            <div class="text-xs text-muted mono">${a.nik}</div>
+          </td>
+          <td><span class="pill ${u.weekKK >= rule.weekKK ? 'pill-red' : 'pill-green'}">${u.weekKK}/${rule.weekKK}</span></td>
+          <td><span class="pill ${u.monthNIK >= rule.monthNIK ? 'pill-red' : 'pill-slate'}">${u.monthNIK}/${rule.monthNIK}</span></td>
+        </tr>`;
+      }).join('');
+    }
+
+    function copyTextFallback(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    /* =====================================================================
+       RENDER DATA WARGA (TAB 2)
+    ===================================================================== */
+    function renderWargaTable() {
+      const q = (document.getElementById('filter-warga-input').value || '').toLowerCase().trim();
+      const filtered = state.warga.filter(w =>
+        !q ||
+        w.nama.toLowerCase().includes(q) ||
+        w.nik.includes(q) ||
+        w.kk.includes(q) ||
+        (w.alamat || '').toLowerCase().includes(q)
+      );
+
+      const tbody = document.getElementById('table-warga-body');
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#64748b;padding:16px;">Belum ada data warga yang cocok.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(w => {
+        const idx = state.warga.indexOf(w);
+        return `<tr>
+          <td class="mono">${w.kk}</td>
+          <td class="mono">${w.nik}</td>
+          <td class="font-bold">${w.nama}</td>
+          <td>${w.alamat || '-'}</td>
+          <td>
+            <span class="pill ${w.kategori === 'UM' ? 'pill-amber' : 'pill-slate'}">${w.kategori === 'UM' ? 'Usaha Mikro' : 'Rumah Tangga'}</span>
+            ${w.nib ? `<div class="text-xs mono text-muted mt-2">NIB: ${w.nib}</div>` : ''}
+          </td>
+          <td>
+            <button type="button" class="btn btn-outline btn-sm" onclick="openEditWarga(${idx})">Edit</button>
+          </td>
+        </tr>`;
+      }).join('');
+    }
+
+    window.openEditWarga = function(index) {
+      const w = state.warga[index];
+      if (!w) return;
+      document.getElementById('modal-warga-title').textContent = 'Edit Data Warga';
+      document.getElementById('warga-edit-index').value = index;
+      document.getElementById('w-kk').value = w.kk;
+      document.getElementById('w-nik').value = w.nik;
+      document.getElementById('w-nama').value = w.nama;
+      document.getElementById('w-alamat').value = w.alamat || '';
+      document.getElementById('w-kategori').value = w.kategori || 'RT';
+      document.getElementById('w-nib').value = w.nib || '';
+      document.getElementById('modal-warga').classList.remove('hidden');
+    };
+
+    /* =====================================================================
+       RENDER RIWAYAT & FILTER (TAB 3)
+    ===================================================================== */
+    function getFilteredTx() {
+      const today = todayISO();
+      const wr = getWeekRange(today);
+      const mk = getMonthKey(today);
+      const fSingle = document.getElementById('f-date-single').value;
+      const fFrom = document.getElementById('f-date-from').value;
+      const fTo = document.getElementById('f-date-to').value;
+      const fKat = document.getElementById('f-kategori').value;
+
+      return state.tx.filter(t => {
+        if (fKat !== 'ALL' && t.kategori !== fKat) return false;
+        if (fSingle) return t.tanggal === fSingle;
+        if (fFrom || fTo) {
+          if (fFrom && t.tanggal < fFrom) return false;
+          if (fTo && t.tanggal > fTo) return false;
+          return true;
+        }
+        if (state.quickDate === 'today') return t.tanggal === today;
+        if (state.quickDate === 'week') return t.tanggal >= wr.start && t.tanggal <= wr.end;
+        if (state.quickDate === 'month') return getMonthKey(t.tanggal) === mk;
+        return true;
+      }).sort((a, b) => b.tanggal.localeCompare(a.tanggal));
+    }
+
+    function renderRiwayatTable() {
+      const rows = getFilteredTx();
+      const totalQty = rows.reduce((acc, r) => acc + Number(r.qty || 1), 0);
+      document.getElementById('riwayat-summary').textContent = `${rows.length} transaksi (${totalQty} tabung)`;
+
+      const tbody = document.getElementById('table-riwayat-body');
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:#64748b;padding:16px;">Tidak ada transaksi pada filter ini.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(t => `<tr>
+        <td>${fmtDateShort(t.tanggal)}</td>
+        <td class="mono">${t.kk}</td>
+        <td class="mono">${t.nik}</td>
+        <td class="font-bold">${t.nama}</td>
+        <td>
+          <span class="pill ${t.kategori === 'UM' ? 'pill-amber' : 'pill-slate'}">${t.kategori === 'UM' ? 'Usaha Mikro' : 'Rumah Tangga'}</span>
+          ${t.nib ? `<div class="text-xs mono text-muted">${t.nib}</div>` : ''}
+        </td>
+        <td class="font-bold">${t.qty}</td>
+        <td><span class="pill ${t.sumber === 'Backdate' ? 'pill-amber' : 'pill-green'}">${t.sumber || 'Normal'}</span></td>
+        <td><button type="button" class="btn btn-outline btn-sm" onclick="hapusTransaksi('${t.id}')">Hapus</button></td>
+      </tr>`).join('');
+    }
+
+    window.hapusTransaksi = function(id) {
+      const idx = state.tx.findIndex(t => t.id === id);
+      if (idx === -1) return;
+      state.tx.splice(idx, 1);
+      saveState();
+      renderAll();
+      showToast('Transaksi dihapus.', 'info');
+    };
+
+    /* =====================================================================
+       RENDER MUTASI STOK (TAB 4)
+    ===================================================================== */
+    function renderMutasiTable() {
+      const tbody = document.getElementById('table-mutasi-body');
+      if (!state.mutasi.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#64748b;padding:14px;">Belum ada riwayat mutasi.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = [...state.mutasi].reverse().map(m => `<tr>
+        <td>${fmtDateShort(m.tanggal)}</td>
+        <td><span class="pill ${m.jenis === 'Masuk' ? 'pill-green' : m.jenis === 'Keluar' ? 'pill-red' : 'pill-amber'}">${m.jenis}</span></td>
+        <td class="font-bold">${m.qty}</td>
+        <td>${m.sisa}</td>
+        <td>${m.ket || '-'}</td>
+      </tr>`).join('');
+    }
+
+    /* =====================================================================
+       EXPORT CSV & EXCEL (FALLBACK OTOMATIS KE CSV JIKA OFFLINE)
+    ===================================================================== */
+    function downloadCSV(filename, headers, rows) {
+      const bom = '\uFEFF';
+      const lines = [headers.join(';')];
+      rows.forEach(r => {
+        lines.push(r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';'));
+      });
+      const blob = new Blob([bom + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+    }
+
+    function exportFilteredXLSX() {
+      const rows = getFilteredTx();
+      const slug = safeSlug(state.profile.nama);
+      const dataObj = rows.map(t => ({
+        Tanggal: fmtDateShort(t.tanggal),
+        No_KK: t.kk,
+        NIK: t.nik,
+        Nama: t.nama,
+        Kategori: t.kategori === 'UM' ? 'Usaha Mikro' : 'Rumah Tangga',
+        NIB: t.nib || '',
+        Jumlah_Tabung: t.qty,
+        Sumber: t.sumber || 'Normal',
+        Catatan: t.catatan || ''
+      }));
+
+      if (typeof XLSX !== 'undefined') {
+        const wb = XLSX.utils.book_new();
+        const ws = XLSX.utils.json_to_sheet(dataObj.length ? dataObj : [{ Keterangan: 'Tidak ada transaksi' }]);
+        XLSX.utils.book_append_sheet(wb, ws, 'Riwayat_Transaksi');
+        XLSX.writeFile(wb, `riwayat-lpg-${slug}-${todayISO()}.xlsx`);
+        showToast('Excel (.xlsx) berhasil diunduh!', 'success');
+      } else {
+        exportFilteredCSV();
+        showToast('CDN Excel offline — otomatis mengunduh CSV (UTF-8).', 'info');
+      }
+    }
+
+    function exportFilteredCSV() {
+      const rows = getFilteredTx();
+      const slug = safeSlug(state.profile.nama);
+      const headers = ['Tanggal', 'No. KK', 'NIK', 'Nama', 'Kategori', 'NIB', 'Jumlah Tabung', 'Sumber', 'Catatan'];
+      const dataRows = rows.map(t => [fmtDateShort(t.tanggal), `'${t.kk}`, `'${t.nik}`, t.nama, t.kategori === 'UM' ? 'Usaha Mikro' : 'Rumah Tangga', t.nib || '', t.qty, t.sumber || 'Normal', t.catatan || '']);
+      downloadCSV(`riwayat-lpg-${slug}-${todayISO()}.csv`, headers, dataRows);
+    }
+
+    function exportRekapBulanan(format) {
+      const monthKey = document.getElementById('rekap-month-picker').value || getMonthKey(todayISO());
+      const slug = safeSlug(state.profile.nama);
+      const txBulan = state.tx.filter(t => getMonthKey(t.tanggal) === monthKey);
+      const mutasiBulan = state.mutasi.filter(m => getMonthKey(m.tanggal) === monthKey);
+
+      const totalTabung = txBulan.reduce((a, b) => a + Number(b.qty || 1), 0);
+      const totalRT = txBulan.filter(t => t.kategori === 'RT').reduce((a, b) => a + Number(b.qty || 1), 0);
+      const totalUM = txBulan.filter(t => t.kategori === 'UM').reduce((a, b) => a + Number(b.qty || 1), 0);
+
+      if (format === 'xlsx' && typeof XLSX !== 'undefined') {
+        const wb = XLSX.utils.book_new();
+        const ws1 = XLSX.utils.json_to_sheet([
+          { Keterangan: 'Nama KDKMP / Pangkalan', Nilai: state.profile.nama || '-' },
+          { Keterangan: 'Alamat', Nilai: state.profile.alamat || '-' },
+          { Keterangan: 'Periode Bulan', Nilai: monthKey },
+          { Keterangan: 'Total Transaksi', Nilai: txBulan.length },
+          { Keterangan: 'Total Tabung Terjual', Nilai: totalTabung },
+          { Keterangan: 'Tabung Rumah Tangga', Nilai: totalRT },
+          { Keterangan: 'Tabung Usaha Mikro', Nilai: totalUM },
+          { Keterangan: 'Sisa Stok Saat Ini', Nilai: state.stock }
+        ]);
+        const ws2 = XLSX.utils.json_to_sheet(txBulan.length ? txBulan.map(t => ({
+          Tanggal: fmtDateShort(t.tanggal),
+          No_KK: t.kk,
+          NIK: t.nik,
+          Nama: t.nama,
+          Kategori: t.kategori === 'UM' ? 'Usaha Mikro' : 'Rumah Tangga',
+          NIB: t.nib || '',
+          Qty: t.qty,
+          Sumber: t.sumber || 'Normal'
+        })) : [{ Keterangan: 'Tidak ada transaksi bulan ini' }]);
+        const ws3 = XLSX.utils.json_to_sheet(mutasiBulan.length ? mutasiBulan.map(m => ({
+          Tanggal: fmtDateShort(m.tanggal),
+          Jenis: m.jenis,
+          Jumlah: m.qty,
+          Sisa_Stok: m.sisa,
+          Keterangan: m.ket || ''
+        })) : [{ Keterangan: 'Tidak ada mutasi stok bulan ini' }]);
+
+        XLSX.utils.book_append_sheet(wb, ws1, 'Ringkasan_Bulanan');
+        XLSX.utils.book_append_sheet(wb, ws2, 'Transaksi_Bulan_Ini');
+        XLSX.utils.book_append_sheet(wb, ws3, 'Mutasi_Stok');
+        XLSX.writeFile(wb, `rekap-bulanan-lpg-${slug}-${monthKey}.xlsx`);
+        showToast('Rekap Bulanan Excel (3 sheet) berhasil diunduh!', 'success');
+      } else {
+        const headers = ['Tanggal', 'No. KK', 'NIK', 'Nama', 'Kategori', 'NIB', 'Qty', 'Sumber'];
+        const dataRows = txBulan.map(t => [fmtDateShort(t.tanggal), `'${t.kk}`, `'${t.nik}`, t.nama, t.kategori === 'UM' ? 'Usaha Mikro' : 'Rumah Tangga', t.nib || '', t.qty, t.sumber || 'Normal']);
+        downloadCSV(`rekap-bulanan-lpg-${slug}-${monthKey}.csv`, headers, dataRows);
+        showToast('Rekap Bulanan CSV berhasil diunduh!', 'success');
+      }
+    }
+
+    /* =====================================================================
+       MODAL BACKDATE
+    ===================================================================== */
+    function openBackdateModal() {
+      const sel = document.getElementById('bd-warga');
+      sel.innerHTML = state.warga.map(w => `<option value="${w.nik}">${w.nama} — ${w.nik}</option>`).join('');
+      document.getElementById('bd-tanggal').value = todayISO();
+      document.getElementById('bd-jumlah').value = 1;
+      document.getElementById('bd-catatan').value = '';
+      document.getElementById('bd-potong-stok').checked = false;
+      document.getElementById('modal-backdate').classList.remove('hidden');
+    }
+
+    /* =====================================================================
+       RENDER ALL & INISIALISASI EVENT
+    ===================================================================== */
+    function renderAll() {
+      renderLogos();
+      renderProfile();
+      renderStockAndStats();
+      renderQuickTestButtons();
+      renderWargaTable();
+      renderRiwayatTable();
+      renderMutasiTable();
+    }
+
+    function initEvents() {
+      // Tab Navigasi
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+          document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+          btn.classList.add('active');
+          document.getElementById(btn.dataset.tab).classList.remove('hidden');
+        });
+      });
+
+      // Modal Profil KDKMP
+      document.getElementById('btn-edit-profile').addEventListener('click', () => {
+        document.getElementById('prof-nama').value = state.profile.nama || '';
+        document.getElementById('prof-alamat').value = state.profile.alamat || '';
+        document.getElementById('btn-prof-cancel').classList.remove('hidden');
+        document.getElementById('modal-profile').classList.remove('hidden');
+      });
+      document.getElementById('btn-prof-cancel').addEventListener('click', () => {
+        document.getElementById('modal-profile').classList.add('hidden');
+      });
+      document.getElementById('form-profile').addEventListener('submit', e => {
+        e.preventDefault();
+        state.profile.nama = document.getElementById('prof-nama').value.trim();
+        state.profile.alamat = document.getElementById('prof-alamat').value.trim();
+        saveState();
+        renderProfile();
+        document.getElementById('modal-profile').classList.add('hidden');
+        showToast('Identitas KDKMP berhasil disimpan!', 'success');
+      });
+
+      // Pencarian Live Autocomplete
+      const searchInput = document.getElementById('search-input');
+      const acList = document.getElementById('autocomplete-list');
+      searchInput.addEventListener('input', () => {
+        const q = searchInput.value.toLowerCase().trim();
+        if (!q) {
+          acList.classList.add('hidden');
+          return;
+        }
+        const matches = state.warga.filter(w => w.nama.toLowerCase().includes(q) || w.nik.includes(q));
+        if (!matches.length) {
+          acList.innerHTML = `<div class="ac-item text-xs text-muted">Tidak ditemukan</div>`;
+        } else {
+          acList.innerHTML = matches.map(m => `<div class="ac-item" data-nik="${m.nik}">
+            <div class="font-bold text-sm">${m.nama}</div>
+            <div class="text-xs text-muted mono">NIK: ${m.nik} &bull; KK: ${m.kk}</div>
+          </div>`).join('');
+          acList.querySelectorAll('.ac-item[data-nik]').forEach(item => {
+            item.addEventListener('click', () => {
+              const w = state.warga.find(x => x.nik === item.dataset.nik);
+              if (!w) return;
+              state.selectedNik = w.nik;
+              searchInput.value = `${w.nama} - ${w.nik}`;
+              acList.classList.add('hidden');
+              const radio = document.querySelector(`input[name="cek-kategori"][value="${w.kategori}"]`);
+              if (radio) radio.checked = true;
+              document.getElementById('cek-nib-input').value = w.nib || '';
+              updateKategoriUI();
+              jalankanPengecekan();
+            });
+          });
+        }
+        acList.classList.remove('hidden');
+      });
+
+      document.addEventListener('click', e => {
+        if (!e.target.closest('.search-wrap')) acList.classList.add('hidden');
+      });
+
+      document.querySelectorAll('input[name="cek-kategori"]').forEach(r => {
+        r.addEventListener('change', () => {
+          updateKategoriUI();
+          if (state.selectedNik) jalankanPengecekan();
+        });
+      });
+
+      document.getElementById('btn-cek-now').addEventListener('click', jalankanPengecekan);
+      document.getElementById('btn-reset-cek').addEventListener('click', () => {
+        searchInput.value = '';
+        state.selectedNik = '';
+        document.getElementById('cek-nib-input').value = '';
+        document.getElementById('cek-result-empty').classList.remove('hidden');
+        document.getElementById('cek-result-content').classList.add('hidden');
+      });
+
+      // Catat Transaksi & Salin NIK
+      document.getElementById('btn-catat-tx').addEventListener('click', () => {
+        const warga = state.warga.find(w => w.nik === state.selectedNik);
+        if (!warga) return;
+        const kat = getSelectedKategori();
+        const nibVal = document.getElementById('cek-nib-input').value.trim();
+
+        if (state.stock < 1) {
+          showToast('Stok LPG habis!', 'error');
+          return;
+        }
+
+        if (kat === 'UM' && nibVal) {
+          warga.nib = nibVal;
+        }
+
+        const today = todayISO();
+        state.stock -= 1;
+        state.tx.push({
+          id: 'tx_' + Date.now(),
+          tanggal: today,
+          kk: warga.kk,
+          nik: warga.nik,
+          nama: warga.nama,
+          kategori: kat,
+          nib: nibVal,
+          qty: 1,
+          sumber: 'Normal',
+          catatan: ''
+        });
+        state.mutasi.push({ tanggal: today, jenis: 'Keluar', qty: 1, sisa: state.stock, ket: `Penjualan: ${warga.nama}` });
+
+        copyTextFallback(warga.nik);
+        saveState();
+        renderAll();
+        jalankanPengecekan();
+        showToast('NIK disalin & transaksi berhasil dicatat!', 'success');
+      });
+
+      // Modal Warga
+      document.getElementById('btn-add-warga').addEventListener('click', () => {
+        document.getElementById('modal-warga-title').textContent = 'Tambah Data Warga';
+        document.getElementById('warga-edit-index').value = -1;
+        document.getElementById('form-warga').reset();
+        document.getElementById('modal-warga').classList.remove('hidden');
+      });
+      document.getElementById('btn-warga-cancel').addEventListener('click', () => {
+        document.getElementById('modal-warga').classList.add('hidden');
+      });
+      document.getElementById('form-warga').addEventListener('submit', e => {
+        e.preventDefault();
+        const idx = Number(document.getElementById('warga-edit-index').value);
+        const obj = {
+          kk: document.getElementById('w-kk').value.trim(),
+          nik: document.getElementById('w-nik').value.trim(),
+          nama: document.getElementById('w-nama').value.trim(),
+          alamat: document.getElementById('w-alamat').value.trim(),
+          kategori: document.getElementById('w-kategori').value,
+          nib: document.getElementById('w-nib').value.trim()
+        };
+        if (idx >= 0) {
+          state.warga[idx] = obj;
+          showToast('Data warga diperbarui!', 'success');
+        } else {
+          state.warga.push(obj);
+          showToast('Warga baru ditambahkan!', 'success');
+        }
+        saveState();
+        renderAll();
+        document.getElementById('modal-warga').classList.add('hidden');
+      });
+      document.getElementById('filter-warga-input').addEventListener('input', renderWargaTable);
+
+      // Modal Backdate
+      document.getElementById('btn-open-bd-1').addEventListener('click', openBackdateModal);
+      document.getElementById('btn-open-bd-2').addEventListener('click', openBackdateModal);
+      document.getElementById('btn-bd-cancel').addEventListener('click', () => {
+        document.getElementById('modal-backdate').classList.add('hidden');
+      });
+      document.getElementById('form-backdate').addEventListener('submit', e => {
+        e.preventDefault();
+        const nik = document.getElementById('bd-warga').value;
+        const warga = state.warga.find(w => w.nik === nik);
+        if (!warga) return;
+        const tgl = document.getElementById('bd-tanggal').value;
+        const qty = Math.max(1, Number(document.getElementById('bd-jumlah').value) || 1);
+        const kat = document.getElementById('bd-kategori').value;
+        const nib = document.getElementById('bd-nib').value.trim() || warga.nib || '';
+        const cat = document.getElementById('bd-catatan').value.trim();
+        const potong = document.getElementById('bd-potong-stok').checked;
+
+        if (kat === 'UM' && !nib) {
+          showToast('NIB wajib diisi untuk kategori Usaha Mikro!', 'error');
+          return;
+        }
+        if (potong) {
+          if (state.stock < qty) {
+            showToast('Stok tidak mencukupi untuk dipotong!', 'error');
+            return;
+          }
+          state.stock -= qty;
+          state.mutasi.push({ tanggal: tgl, jenis: 'Keluar', qty, sisa: state.stock, ket: `Backdate: ${warga.nama}` });
+        }
+        state.tx.push({
+          id: 'bd_' + Date.now(),
+          tanggal: tgl,
+          kk: warga.kk,
+          nik: warga.nik,
+          nama: warga.nama,
+          kategori: kat,
+          nib,
+          qty,
+          sumber: 'Backdate',
+          catatan: cat
+        });
+        saveState();
+        renderAll();
+        document.getElementById('modal-backdate').classList.add('hidden');
+        showToast('Transaksi lama / terlewat berhasil dicatat!', 'success');
+      });
+
+      // Filter Riwayat
+      document.querySelectorAll('.quick-date-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.quick-date-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.quickDate = btn.dataset.mode;
+          document.getElementById('f-date-single').value = '';
+          document.getElementById('f-date-from').value = '';
+          document.getElementById('f-date-to').value = '';
+          renderRiwayatTable();
+        });
+      });
+      ['f-date-single', 'f-date-from', 'f-date-to', 'f-kategori'].forEach(id => {
+        document.getElementById(id).addEventListener('change', renderRiwayatTable);
+      });
+      document.getElementById('btn-reset-filter').addEventListener('click', () => {
+        document.getElementById('f-date-single').value = '';
+        document.getElementById('f-date-from').value = '';
+        document.getElementById('f-date-to').value = '';
+        document.getElementById('f-kategori').value = 'ALL';
+        state.quickDate = 'month';
+        document.querySelectorAll('.quick-date-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === 'month'));
+        renderRiwayatTable();
+      });
+
+      // Export
+      document.getElementById('btn-export-xlsx').addEventListener('click', exportFilteredXLSX);
+      document.getElementById('btn-export-csv').addEventListener('click', exportFilteredCSV);
+      document.getElementById('btn-rekap-xlsx').addEventListener('click', () => exportRekapBulanan('xlsx'));
+      document.getElementById('btn-rekap-csv').addEventListener('click', () => exportRekapBulanan('csv'));
+
+      // Stok
+      document.getElementById('form-stock-add').addEventListener('submit', e => {
+        e.preventDefault();
+        const qty = Number(document.getElementById('stock-add-qty').value) || 0;
+        const note = document.getElementById('stock-add-note').value.trim() || 'Stok masuk';
+        if (qty <= 0) return;
+        state.stock += qty;
+        state.mutasi.push({ tanggal: todayISO(), jenis: 'Masuk', qty, sisa: state.stock, ket: note });
+        saveState();
+        renderAll();
+        e.target.reset();
+        showToast(`Stok ditambah ${qty} tabung!`, 'success');
+      });
+      document.getElementById('form-stock-set').addEventListener('submit', e => {
+        e.preventDefault();
+        const qty = Number(document.getElementById('stock-set-qty').value);
+        if (isNaN(qty) || qty < 0) return;
+        state.stock = qty;
+        state.mutasi.push({ tanggal: todayISO(), jenis: 'Koreksi', qty, sisa: state.stock, ket: 'Setel stok manual' });
+        saveState();
+        renderAll();
+        e.target.reset();
+        showToast(`Stok disetel menjadi ${qty} tabung!`, 'info');
+      });
+
+      // Upload Logo
+      function bindLogoUpload(inputId, key, label) {
+        document.getElementById(inputId).addEventListener('change', e => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            state.logos[key] = reader.result;
+            saveState();
+            renderLogos();
+            showToast(`${label} berhasil diperbarui!`, 'success');
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+      bindLogoUpload('upload-logo-kopdes', 'kopdes', 'Logo Kopdes Merah Putih');
+      bindLogoUpload('upload-logo-agrinas', 'agrinas', 'Logo Agrinas');
+      document.getElementById('btn-reset-logos').addEventListener('click', () => {
+        state.logos = { kopdes: '', agrinas: '' };
+        saveState();
+        renderLogos();
+        showToast('Logo dikembalikan ke Inline SVG bawaan.', 'info');
+      });
+    }
+
+    // Boot
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      document.getElementById('rekap-month-picker').value = getMonthKey(todayISO());
+      initEvents();
+      renderAll();
+      if (!state.profile.nama) {
+        document.getElementById('btn-prof-cancel').classList.add('hidden');
+        document.getElementById('modal-profile').classList.remove('hidden');
+      }
+    });
+  </script>
+</body>
+</html>
